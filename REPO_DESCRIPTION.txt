@@ -1,0 +1,1 @@
+Zero programming adaptive autonomy for robotics and prosthetics. Embodied learning engine that learns body limits, predicts human intent, and enforces safety by design.
