@@ -476,19 +476,6 @@ See [`LICENSE`](LICENSE) for full terms.
 **Related Work:** [AI-Developmental-Alignment](https://github.com/DAVIDMO-ArchITech/AI-Developmental-Alignment)  
 **Status Updates:** [Where you post progress]
 
----
-
-## Critical Reminder
-
-**"The most powerful thing in the building shouldn't be the one giving interviews."**
-
-This project operates with discipline:
-- No press without authorization
-- No hype or exaggerated claims
-- No promises of AGI timelines
-- Measured outcomes only
-
-Serious work speaks quietly.
 
 ---
 
