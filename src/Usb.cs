@@ -27,7 +27,7 @@ public static class Usb
         rules = new();
         try
         {
-            var path = Path.Combine(AppContext.BaseDirectory, "boards.json");
+            var path = Path.Combine(Engine.AppDir, "boards.json");
             using var doc = JsonDocument.Parse(File.ReadAllText(path));
             foreach (var b in doc.RootElement.GetProperty("boards").EnumerateArray())
                 rules.Add(new Rule(b.GetProperty("name").GetString() ?? "board",

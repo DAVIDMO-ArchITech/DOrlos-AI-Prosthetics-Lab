@@ -3,7 +3,7 @@
 A running list of what is finished and how each part was tested. Update it with every change.
 The Windows app shows this same file on its **Testing status** page.
 
-Last updated: 2026-12-13 · 19 automated tests, all passing · firmware compiles for Arduino Mega 2560 ·
+Last updated: 2026-12-13 · 19 automated tests, all passing · firmware compiles for ESP32-S3 and Arduino Mega 2560 ·
 no real hardware built yet.
 
 ## Finished and tested
@@ -27,14 +27,14 @@ no real hardware built yet.
 | Driving fingers, preset poses, position memory | Passes | `test_presets_reach_their_targets` (within 6 % of range) and `test_position_memory_is_repeatable` (within 6 %). The app's own memory test: 0.9 % average. |
 | Engine server (JSON lines to the app) | Tested | Piped commands by hand: run, stop and quit mid-run, drive, pulse, connect to the emulator, connect to a missing port (clean error), reset. |
 | Windows app | Tested | Builds with 0 warnings (.NET 11, Windows 11). Screenshot mode drove a full learning run, the calibration steps, the memory test and every page. |
-| Firmware compiles | Tested | `arduino-cli compile --fqbn arduino:avr:mega`: 8,620 bytes of flash, 1,217 bytes of RAM. |
+| Windows release zip (one self-contained exe) | Tested | Unzipped into an empty folder and ran the screenshot mode from there: the engine and board list load from beside the exe, a full learning run and the calibration steps complete. Found and fixed: the first build looked for the engine in the exe's temporary unpack folder. |
+| Firmware compiles | Tested | ESP32-S3 (Espressif core 4.0.0, `esp32:esp32:esp32s3`, native USB CDC on boot): 352,577 bytes of flash (26 %), 25,040 bytes of RAM (7 %), no warnings with all warnings on. Arduino Mega 2560 (`arduino:avr:mega`): 8,620 bytes of flash, 1,217 bytes of RAM. |
 | Wiring diagrams and pin file | Tested | Generated from tools/netlist.py and checked by eye; pins.h is what the firmware compiles against. |
 
 ## Not yet tested
 
 | Area | Status | What is missing |
 |---|---|---|
-| Firmware on the ESP32-S3 | Not yet | Not compiled: the Espressif board package for the Arduino tools is not installed on the build PC yet. |
 | Firmware on any real board | Not yet | ADC readings, the PCA9685 and INA219 drivers, the watchdog and the E-stop line have only been compile-checked. |
 | The real hand | Not yet | Not built. Everything above runs on the simulator or the emulator. |
 | USB detection with a real board | Not yet | The port scan and board list work, but only built-in ports were present when tested. |

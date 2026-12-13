@@ -16,14 +16,18 @@ public sealed class Engine : IDisposable
     public string? PythonVersion { get; private set; }
     public bool Running => proc is { HasExited: false };
 
+    /// <summary>The folder the exe sits in. A single-file release unpacks itself to a temp folder, so AppContext.BaseDirectory
+    /// is not where the engine and boards.json were shipped.</summary>
+    public static string AppDir => Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+
     public static string EngineDir
     {
         get
         {
-            var here = Path.Combine(AppContext.BaseDirectory, "engine");
+            var here = Path.Combine(AppDir, "engine");
             if (File.Exists(Path.Combine(here, "hand_lab.py"))) return here;
             // running from the source tree
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
+            var dir = new DirectoryInfo(AppDir);
             while (dir != null && !File.Exists(Path.Combine(dir.FullName, "engine", "hand_lab.py"))) dir = dir.Parent;
             return dir == null ? here : Path.Combine(dir.FullName, "engine");
         }

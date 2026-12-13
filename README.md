@@ -48,16 +48,16 @@ Six simulated hands, each with its wiring scrambled differently ([tools/figures.
 
 ## The Windows app
 
-| Calibrate & drive | Connect a hand |
+| 1 · Connect a hand | 2 · Calibrate & drive |
 |---|---|
-| ![Calibrate and drive](docs/img/app-calibrate.png) | ![Connect a hand](docs/img/app-connect.png) |
+| ![Connect a hand](docs/img/app-connect.png) | ![Calibrate and drive](docs/img/app-calibrate.png) |
 
-- **Watch it learn:** run the five stages on a simulated hand and watch the camera view, every line and what the AI is thinking.
-- **Calibrate & drive:** the simple way. Move each finger by hand to register its sensor, pulse each motor to assign
-  it, drive fingers with sliders, play preset poses and motions, and test position memory.
 - **Connect a hand:** a simulated hand, an emulated USB controller that speaks the real protocol, or the real hand.
   The app watches USB for a new board, ranks ports by vendor ID ([src/boards.json](src/boards.json), regex rules so
   newer boards are not locked out), and checks it with a handshake before driving any motor.
+- **Calibrate & drive:** the simple way. Move each finger by hand to register its sensor, pulse each motor to assign
+  it, drive fingers with sliders, play preset poses and motions, and test position memory.
+- **Watch it learn:** run the five stages on a simulated hand and watch the camera view, every line and what the AI is thinking.
 - **Wiring, Parts & boards, Testing status, Research:** the build docs, inside the app.
 
 ## Hardware
@@ -77,7 +77,13 @@ Pin-by-pin wiring: [docs/WIRING.md](docs/WIRING.md). The firmware is in
 force limit, E-stop, a 250 ms watchdog) whatever the PC says. The protocol and why it runs over native USB instead of a
 plain serial link: [docs/INTERFACE.md](docs/INTERFACE.md).
 
-## Quick start
+## Download
+
+Get the zip from [Releases](https://github.com/DAVIDMO-ArchITech/DOrlos-AI-Prosthetics-Lab/releases), unzip it anywhere and run
+`AIProstheticsLab.exe`. It needs Windows 10 or 11 (64-bit) and Python 3.10 or newer from
+[python.org](https://www.python.org/downloads/); nothing else to install.
+
+## Build from source
 
 You need Windows 10 or 11, the [.NET 11 SDK](https://dotnet.microsoft.com/download) and Python 3.10 or newer.
 The engine uses only the Python standard library; a real hand also needs `pyserial` (the app offers to install it).

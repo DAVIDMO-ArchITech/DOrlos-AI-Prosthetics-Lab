@@ -19,7 +19,7 @@ public partial class MainWindow
         Card(H("The idea"),
             Para("A robotic hand has five motors that pull tendons to curl the fingers and springs that open them again. Each finger has a position sensor, and later a fingertip pressure sensor. A camera watches the hand and what is in front of it."),
             Para("The AI is given nothing but labeled lines: five motor lines it can power, five position lines and five pressure lines it can read, the motor current, the emergency stop, and the camera. It is not told which line belongs to which finger. It works that out, learns how its fingers move, watches a person grab something, and practices until it can do it reliably."),
-            Row(Btn("Watch it learn  →", (_, _) => N1.IsChecked = true, primary: true), Btn("Calibrate a hand by hand", (_, _) => N2.IsChecked = true), Btn("Connect a hand", (_, _) => N3.IsChecked = true))),
+            Row(Btn("1  Connect a hand  →", (_, _) => N3.IsChecked = true, primary: true), Btn("2  Calibrate & drive", (_, _) => N2.IsChecked = true), Btn("3  Watch it learn", (_, _) => N1.IsChecked = true))),
         Card(H("How the AI learns, in five stages"),
             Para("1  Meet the body. Short pulses on each motor line while it watches the camera and the sensors. Which finger moved, which way, and which sensor saw it? Then it calibrates each sensor against the camera and measures each finger's dead zone and range. A baby does the same thing and researchers call it motor babbling."),
             Para("2  Practice. It picks target poses, tries to reach each one, and fits a small model of each finger from every try. The error shrinks over a couple of dozen tries, not millions."),
@@ -125,7 +125,7 @@ public partial class MainWindow
         string mpl = py != null && Engine.HasModule(py.Value.exe, py.Value.prefix, "matplotlib") ? "matplotlib: installed (you can redraw the wiring diagrams)." : "matplotlib: not installed. Needed only to redraw the wiring diagrams.";
         return Text(Card(H("This PC"), Para(pyText), Para(serial), Para(mpl),
             Para($"Engine: {Engine.EngineDir}"), Para($"Hand profile: {ProfilePath}"),
-            Para($"Board list: {Path.Combine(AppContext.BaseDirectory, "boards.json")}"),
+            Para($"Board list: {Path.Combine(Engine.AppDir, "boards.json")}"),
             Small("The engine and its simulator use only the Python standard library.")));
     }
 }
