@@ -23,7 +23,7 @@ public partial class MainWindow : Window
     readonly string[] titles = ["Start here", "Watch it learn", "Calibrate & drive", "Connect a hand", "Wiring", "Parts & boards",
         "Toward a prosthetic", "Testing status", "Research", "Environment"];
     readonly string[] subs = [
-        "An AI that learns to use a robotic hand on its own, the way a baby learns its body, for people who have lost a hand.",
+        "An AI that learns to control a robot body by itself, with almost no training from you. First body: a robotic hand for people who have lost one.",
         "The AI meets a hand it knows nothing about, practices, watches a person grab something, then learns the right grip.",
         "The simple way: register each finger by moving it yourself, assign the motors, then drive, play motions and test position memory.",
         "Simulated hand, an emulated USB controller, or the real hand on a USB port. The app watches for the board and checks it with a handshake.",

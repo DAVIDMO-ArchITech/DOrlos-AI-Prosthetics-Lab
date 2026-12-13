@@ -1,7 +1,8 @@
 # D.Orlo's AI Prosthetics Lab
 
-An AI that teaches itself to use a robotic hand, the way a baby learns its own body, for people who have lost a hand.
-No brain implant: the hand watches with a camera, feels with its fingertips, and learns from practice.
+An AI that learns to control a robot body by itself, with almost no training from the person using it.
+The first body is a robotic hand for people who have lost one. No brain implant: the hand watches with a camera,
+feels with its fingertips, and learns from practice.
 
 ![The app learning to grab an egg](docs/img/app-learn.png)
 
@@ -10,12 +11,18 @@ No brain implant: the hand watches with a camera, feels with its fingertips, and
 
 ## The idea
 
-A robotic hand has five motors that pull tendons to curl the fingers, and springs that open them again. Each finger has a
-position sensor and a fingertip pressure sensor. A camera watches the hand and whatever is in front of it.
+Let the AI learn to control a robot body by itself, with almost no training from the person using it. Think of Neo in
+*The Matrix*: the kung fu is uploaded, and his body already knows how to make the moves. Here the AI gets a body it has
+never seen and wires itself to it: which line moves which finger, which way, how far and how hard. Then it learns a
+skill by watching a person do it, and practices until it is reliable.
+
+The first body is a robotic hand for people who have lost one. Five motors pull tendons to curl the fingers and springs
+open them again. Each finger has a position sensor and a fingertip pressure sensor. A camera watches the hand and
+whatever is in front of it.
 
 The AI gets nothing but labeled lines: five motor lines it can power, five position lines, five pressure lines, the motor
-current, the emergency stop and the camera. Nobody tells it which line belongs to which finger. It works that out itself,
-learns how its fingers move, watches a person grab something, and practices until it can do it reliably.
+current, the emergency stop and the camera. Nobody tells it which line belongs to which finger. The person wearing the
+hand does not program anything: plug it in, let it meet its body, show it a grab, and it learns the rest.
 
 ### Five stages
 
