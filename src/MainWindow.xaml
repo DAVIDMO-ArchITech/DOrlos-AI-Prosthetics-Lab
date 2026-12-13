@@ -1,0 +1,58 @@
+<Window x:Class="AIProstheticsLab.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="D.Orlo's AI Prosthetics Lab" Icon="app.ico"
+ Width="1320" Height="860" MinWidth="1040" MinHeight="660" WindowStartupLocation="CenterScreen"
+ FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" Closing="OnClosing">
+ <DockPanel>
+  <Menu DockPanel.Dock="Top" Background="Transparent">
+   <MenuItem Header="_File"><MenuItem Header="Open hand profile…" Click="OpenProfile"/><MenuItem Header="Save hand profile as…" Click="SaveProfileAs"/><Separator/><MenuItem Header="Exit" Click="Quit"/></MenuItem>
+   <MenuItem Header="_Hand"><MenuItem Header="Connect a hand" Tag="3" Click="NavClick"/><MenuItem Header="Calibrate and drive" Tag="2" Click="NavClick"/><MenuItem Header="Stop all motors" Click="StopAll"/></MenuItem>
+   <MenuItem Header="_View"><MenuItem Header="Dark" Tag="Dark" Click="Theme"/><MenuItem Header="Light" Tag="Light" Click="Theme"/><MenuItem Header="Use system theme" Tag="System" Click="Theme"/></MenuItem>
+   <MenuItem Header="_Help"><MenuItem Header="Testing status" Tag="7" Click="NavClick"/><MenuItem Header="Research" Tag="8" Click="NavClick"/><MenuItem Header="About" Click="About"/></MenuItem>
+  </Menu>
+  <Border DockPanel.Dock="Bottom" Background="{DynamicResource LayerFillColorDefaultBrush}" Padding="18,10">
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Style="{StaticResource SubtleButton}" Click="StopAll" ToolTip="Stop every motor now (Esc)">
+     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" Foreground="{StaticResource DangerBrush}" Margin="0,0,8,0"/><TextBlock Text="Stop motors" FontWeight="SemiBold"/></StackPanel>
+    </Button>
+    <TextBlock x:Name="HandMode" DockPanel.Dock="Right" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,16,0"/>
+    <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" Foreground="#22B79C" Margin="0,0,10,0"/>
+    <TextBlock x:Name="Status" Text="Starting…" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+   </DockPanel>
+  </Border>
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="214"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,12,0,10">
+     <Image Source="app.png" Width="35" Height="35" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <StackPanel Margin="10,0,0,0"><TextBlock Text="AI Prosthetics Lab" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="by D.Orlo" Style="{StaticResource Muted}"/></StackPanel>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="19,14,10,20">
+     <TextBlock x:Name="EngineState" FontWeight="SemiBold" TextWrapping="Wrap"/>
+     <TextBlock Text="Everything runs on this PC" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+    </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+     <TextBlock Style="{StaticResource NavHeader}" Text="THE IDEA"/>
+     <RadioButton x:Name="N0" Style="{StaticResource NavItem}" Tag="0" Checked="Navigate"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Start here"/></StackPanel></RadioButton>
+     <RadioButton x:Name="N6" Style="{StaticResource NavItem}" Tag="6" Checked="Navigate"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE95E;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Toward a prosthetic"/></StackPanel></RadioButton>
+     <TextBlock Style="{StaticResource NavHeader}" Text="THE HAND"/>
+     <RadioButton x:Name="N1" Style="{StaticResource NavItem}" Tag="1" Checked="Navigate"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE945;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Watch it learn"/></StackPanel></RadioButton>
+     <RadioButton x:Name="N2" Style="{StaticResource NavItem}" Tag="2" Checked="Navigate"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7FD;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Calibrate &amp; drive"/></StackPanel></RadioButton>
+     <RadioButton x:Name="N3" Style="{StaticResource NavItem}" Tag="3" Checked="Navigate"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE88E;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Connect a hand"/></StackPanel></RadioButton>
+     <TextBlock Style="{StaticResource NavHeader}" Text="BUILD IT"/>
+     <RadioButton x:Name="N4" Style="{StaticResource NavItem}" Tag="4" Checked="Navigate"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE964;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Wiring"/></StackPanel></RadioButton>
+     <RadioButton x:Name="N5" Style="{StaticResource NavItem}" Tag="5" Checked="Navigate"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE950;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Parts &amp; boards"/></StackPanel></RadioButton>
+     <TextBlock Style="{StaticResource NavHeader}" Text="REFERENCE"/>
+     <RadioButton x:Name="N7" Style="{StaticResource NavItem}" Tag="7" Checked="Navigate"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D5;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Testing status"/></StackPanel></RadioButton>
+     <RadioButton x:Name="N8" Style="{StaticResource NavItem}" Tag="8" Checked="Navigate"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE736;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Research"/></StackPanel></RadioButton>
+     <RadioButton x:Name="N9" Style="{StaticResource NavItem}" Tag="9" Checked="Navigate"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Environment"/></StackPanel></RadioButton>
+    </StackPanel></ScrollViewer>
+   </DockPanel>
+   <Border Grid.Column="1" Background="{DynamicResource LayerFillColorDefaultBrush}" CornerRadius="10,0,0,0" BorderThickness="1,1,0,0" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" Padding="24,18">
+    <DockPanel>
+     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14"><TextBlock x:Name="TitleText" Style="{StaticResource PageTitle}"/><TextBlock x:Name="Sub" Style="{StaticResource PageSubtitle}"/></StackPanel>
+     <ContentControl x:Name="Host" Focusable="False"/>
+    </DockPanel>
+   </Border>
+  </Grid>
+ </DockPanel>
+</Window>

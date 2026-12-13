@@ -1,492 +1,116 @@
-# AI Embodied Testbed
+# D.Orlo's AI Prosthetics Lab
 
-**Zero-programming adaptive autonomy for robotics and prosthetics**
+An AI that teaches itself to use a robotic hand, the way a baby learns its own body, for people who have lost a hand.
+No brain implant: the hand watches with a camera, feels with its fingertips, and learns from practice.
 
-This is a modular embodied learning framework that enables machines to:
-- Learn their own body constraints through safe exploration
-- Predict human intent from context without explicit commands
-- Execute through safety-bounded motor primitives
-- Adapt to novel platforms and environments without reprogramming
+![The app learning to grab an egg](docs/img/app-learn.png)
 
-**Core promise:**
-- Learn the body first (discover constraints, not assume them)
-- Predict intent before acting (anticipate needs from context)
-- Pause or abort when uncertain (never guess on ambiguity)
-- Enforce safety that cannot be overridden (hardware-level guarantees)
+> **Not a medical device.** This is a research and hobby project. Everything here runs on a simulated hand and an
+> emulated controller; the real hand has not been built yet. See [TESTING.md](TESTING.md) for exactly what has been tested.
 
----
+## The idea
 
-## Vision
+A robotic hand has five motors that pull tendons to curl the fingers, and springs that open them again. Each finger has a
+position sensor and a fingertip pressure sensor. A camera watches the hand and whatever is in front of it.
 
-Current robotic systems are brittle. They require months of programming per platform, fail when environments differ from training, and cannot adapt when conditions change. Prosthetic users abandon devices at 70% rates because constant conscious control is mentally exhausting.
+The AI gets nothing but labeled lines: five motor lines it can power, five position lines, five pressure lines, the motor
+current, the emergency stop and the camera. Nobody tells it which line belongs to which finger. It works that out itself,
+learns how its fingers move, watches a person grab something, and practices until it can do it reliably.
 
-This testbed addresses these problems through **embodied learning**: platforms that discover their own constraints, learn tasks through observation, and infer human intent from context rather than waiting for explicit commands.
+### Five stages
 
-**This is not AGI.** This is practical adaptive autonomy with measurable outcomes for:
-- Prosthetics (reduced cognitive load, increased adoption)
-- Logistics (reduced training time, terrain adaptability)
-- Industrial automation (faster deployment, change flexibility)
+1. **Meet the body.** Short pulses on each motor line while it watches the camera and the sensors: which finger moved,
+   which way, and which sensor saw it. Then it calibrates each sensor against the camera and measures each finger's dead
+   zone and range (researchers call this motor babbling).
+2. **Practice.** It picks target poses, tries to reach each one, and fits a small model of each finger from every try.
+   The error shrinks over a couple of dozen tries, not millions.
+3. **Watch a demonstration.** A video of a person's hand grabbing the object, tracked as the 21 hand points a camera model
+   like MediaPipe gives. It pulls out the open pose, the closed pose, the timing and which finger leads.
+4. **Grab it.** It copies the movement, closes fast until near the object and then slowly until it feels contact, and
+   holds with a target force. A slip means grip harder next time; a crack means softer.
+5. **Assist.** A person's arm carries the hand toward an object, a door handle say. The AI opens the hand only when the
+   intent is clear, grabs on arrival, and relaxes instead of guessing when the person changes their mind.
 
----
+## Results in simulation
 
-## The Core Problem
+Six simulated hands, each with its wiring scrambled differently ([tools/figures.py](tools/figures.py),
+[docs/results.json](docs/results.json)):
 
-### 1. Training Bottleneck
-**Current state:**
-- 6-12 months operator training per platform type
-- Platform-specific expertise that doesn't transfer
-- Constant supervision even for routine tasks
+- The wiring was found on **6 of 6** hands.
+- **36 of 36** grab runs mastered across the egg, ball and door handle, with and without force sensors.
+- **0** safety stops.
+- Egg with fingertip sensors: 3.0 attempts and **no eggs cracked**. Without sensors: 5.2 attempts and 1.8 eggs cracked
+  on average, learned from the cracks.
 
-**Impact:**
-- Limited force multiplication
-- Deployment delays
-- High cognitive load on operators
+| Practice | Grabbing |
+|---|---|
+| ![Practice error](docs/img/practice.png) | ![Grab attempts](docs/img/grabs.png) |
 
-### 2. Environmental Brittleness
-**Current state:**
-- Systems fail when environments differ from training
-- Cannot handle unexpected obstacles
-- Require pre-mapping and extensive setup
+## The Windows app
 
-**Impact:**
-- Conservative operation (avoid anything unfamiliar)
-- Frequent human intervention
-- Mission aborts due to novelty
+| Calibrate & drive | Connect a hand |
+|---|---|
+| ![Calibrate and drive](docs/img/app-calibrate.png) | ![Connect a hand](docs/img/app-connect.png) |
 
-### 3. Cognitive Load (Prosthetics)
-**Current state:**
-- Users must consciously command every action
-- Cannot focus on task and device simultaneously
-- Mental exhaustion drives 70% abandonment rate
+- **Watch it learn:** run the five stages on a simulated hand and watch the camera view, every line and what the AI is thinking.
+- **Calibrate & drive:** the simple way. Move each finger by hand to register its sensor, pulse each motor to assign
+  it, drive fingers with sliders, play preset poses and motions, and test position memory.
+- **Connect a hand:** a simulated hand, an emulated USB controller that speaks the real protocol, or the real hand.
+  The app watches USB for a new board, ranks ports by vendor ID ([src/boards.json](src/boards.json), regex rules so
+  newer boards are not locked out), and checks it with a handshake before driving any motor.
+- **Wiring, Parts & boards, Testing status, Research:** the build docs, inside the app.
 
-**Impact:**
-- Reduced quality of life
-- Device abandonment
-- Wasted clinical investment
+## Hardware
 
----
+- **Controller:** ESP32-S3-DevKitC-1 (USB-C, native USB). Any fast board with enough pins and USB works; see
+  [docs/HARDWARE.md](docs/HARDWARE.md).
+- **Motors:** 5 N20 6 V gear motors pulling tendons, 3 × TB6612 drivers, driven through one PCA9685.
+- **Sensors:** 5 position pots, 5 FSR402 fingertip pressure sensors, an INA219 current sensor, and a latching emergency stop that cuts motor power in hardware.
+- **Camera:** a webcam with MediaPipe on the PC, or an AI camera module; see the camera table in HARDWARE.md.
 
-## Our Solution: Embodied Learning
+| Breadboard | Schematic |
+|---|---|
+| ![Breadboard](docs/img/breadboard.png) | ![Schematic](docs/img/schematic.png) |
 
-### Core Principle
-**Bodies are learned, not programmed.**
+Pin-by-pin wiring: [docs/WIRING.md](docs/WIRING.md). The firmware is in
+[firmware/hand_controller](firmware/hand_controller); it enforces its own safety limits (power cap, current limit,
+force limit, E-stop, a 250 ms watchdog) whatever the PC says. The protocol and why it runs over native USB instead of a
+plain serial link: [docs/INTERFACE.md](docs/INTERFACE.md).
 
-Just as humans learn their own capabilities through exploration, machines should:
-- Discover joint ranges and torque limits safely
-- Learn task structure through observation
-- Predict appropriate actions from context
-- Adapt automatically to damage or change
+## Quick start
 
-### Three-Phase Approach
+You need Windows 10 or 11, the [.NET 11 SDK](https://dotnet.microsoft.com/download) and Python 3.10 or newer.
+The engine uses only the Python standard library; a real hand also needs `pyserial` (the app offers to install it).
 
-**Phase 1: Self-Modeling**
-Platform explores its own degrees of freedom incrementally:
-- Tests each joint's range safely
-- Records torque limits and balance constraints
-- Builds internal body model validated through feedback
-- Updates model when damage detected
-
-**Result:** Platform knows what it can do without being told (5-15 minutes)
-
-**Phase 2: Observation Learning**
-Platform watches human or another system perform task:
-- Extracts goal structure and typical sequences
-- Maps observed motion to self motor space
-- Validates execution matches observed intent
-
-**Result:** Platform learns tasks through demonstration, not programming (minutes to hours)
-
-**Phase 3: Intent Inference**
-Platform predicts operator goals from context:
-- Recognizes environmental cues (door, cup, obstacle)
-- Predicts appropriate action and parameters
-- Estimates confidence in prediction
-- Aborts if uncertainty exceeds safety threshold
-
-**Result:** Platform acts on predicted intent, reducing command burden (<100ms latency)
-
----
-
-## How It Works
-
-### Example: Opening a Door
-
-**Traditional prosthetic control:**
-1. User thinks: "I need to grip handle"
-2. User activates grip consciously
-3. User monitors grip strength
-4. User thinks: "I need to turn handle"
-5. User adjusts wrist rotation consciously
-6. User thinks: "I need to pull door"
-7. User maintains grip while monitoring door weight
-8. User adjusts grip if door heavier than expected
-9. User thinks: "I can release now"
-10. User consciously opens hand
-
-**Cognitive steps: 10+**  
-**User attention: Entirely on device**
-
-**Intent-inferring control:**
-1. User reaches toward door handle
-   - System predicts: goal = open door
-   - System pre-loads: grip strength appropriate for handle
-2. User contacts handle
-   - System executes: grip automatically
-   - System detects: turn motion from user arm trajectory
-3. User turns and pulls
-   - System maintains: grip automatically
-   - System adapts: if door heavier than expected
-4. User releases when door open
-   - System detects: task completion and releases
-
-**Cognitive steps: 1 (just the task goal)**  
-**User attention: On environment, not device**
-
-### Example: Unknown Platform Adaptation
-
-**Traditional approach:**
-- Obtain platform specifications
-- Write inverse kinematics
-- Program gait patterns
-- Test and debug
-- **Timeline: Weeks to months**
-
-**Embodied learning approach:**
-1. Connect to platform (servos, sensors mapped)
-2. Platform explores each joint incrementally
-3. Platform records safe operating ranges
-4. Platform validates discovered constraints
-5. Platform ready for task learning
-**Timeline: 5-15 minutes**
-
----
-
-## Key Innovations
-
-### 1. Zero-Code Platform Adaptation
-Platforms discover their own constraints through safe exploration rather than being programmed with them.
-
-**Benefit:** 
-- Unknown systems operational in minutes
-- Same core engine works on prosthetic hands, quadrupeds, humanoids
-- No platform-specific expertise required
-
-### 2. Intent Prediction Under Uncertainty
-System infers goals from context and acts appropriately without explicit commands.
-
-**Benefit:**
-- Reduced cognitive load (prosthetics)
-- Reduced command overhead (logistics)
-- Natural-feeling interaction
-
-### 3. Safety by Architecture
-Safety layer cannot be overridden by higher-level objectives.
-
-**Three tiers:**
-- **Hardware limits:** Current limiters, mechanical stops (physically impossible to exceed)
-- **Reflex abort:** <10ms response independent of main control loop
-- **Uncertainty gates:** Pause when confidence below threshold (don't guess)
-
-**Benefit:**
-- Assurance through design, not testing
-- Fails safe under all conditions
-- Auditable decision boundaries
-
-### 4. Cross-Platform Transfer
-Body model is platform-specific, but learning engine is universal.
-
-**Benefit:**
-- Deploy same system on different bodies
-- Learning from one platform informs others
-- Rapid scaling across use cases
-
----
-
-## Repository Structure
 ```
-AI-Embodied-Testbed/
-├── README.md                    # You are here
-├── VISION.md                    # Detailed vision and motivation
-├── WHY_THIS_MATTERS.md          # For non-technical stakeholders
-│
-├── proof/                       # Experimental results
-│   ├── zero_code_adaptation.md
-│   └── intent_prediction_results.md
-│
-├── architecture/                # System design
-│   ├── system_overview.md
-│   ├── separation_of_concerns.md
-│   └── safety_by_design.md
-│
-├── core_engine/                 # The learning engine
-│   ├── perception/              # Vision and sensor processing
-│   ├── embodiment_learning/     # Body model discovery
-│   ├── intent_inference/        # Goal prediction
-│   └── motor_primitives/        # Continuous control
-│
-├── safety_layer/                # Non-negotiable protection
-│   ├── reflex_abort.py         # <10ms emergency stop
-│   ├── uncertainty_gates.py    # Pause on ambiguity
-│   └── torque_bounds.py        # Hardware-enforced limits
-│
-├── platforms/                   # Platform-specific adapters
-│   ├── prosthetic_hand/        # Human augmentation
-│   ├── quadruped/              # Logistics/terrain navigation
-│   ├── humanoid/               # Full-body embodiment
-│   └── unmanned_systems/       # Generic unmanned vehicles
-│
-├── experiments/                 # Reproducible demonstrations
-│   ├── 01_hand_mirroring/
-│   ├── 02_zero_programming/
-│   └── 03_silent_intent/
-│
-├── training_data/               # Holy Data Protocol integration
-│   └── holy_data_protocol.md   # Provenance-controlled curation
-│
-└── funding/                     # Pitch materials
-    ├── darpa_pitch.md          # Military logistics focus
-    ├── prosthetics_case.md     # Clinical adoption focus
-    └── cost_reduction_brief.md # Industrial economics focus
+git clone https://github.com/DAVIDMO-ArchITech/DOrlos-AI-Prosthetics-Lab
+cd DOrlos-AI-Prosthetics-Lab
+dotnet run --project src -c Release
 ```
 
----
+Without the app:
 
-## Getting Started
-
-### For Researchers
-**Want to understand the approach?**
-
-1. Read [`VISION.md`](VISION.md) - The full case for embodied learning
-2. Read [`architecture/system_overview.md`](architecture/system_overview.md) - Technical architecture
-3. Review [`proof/`](proof/) - Experimental results and validation
-
-### For Engineers
-**Want to run the demos?**
-```bash
-# Create virtual environment
-python -m venv .venv
-
-# Activate (Windows)
-.venv\Scripts\activate
-# Or activate (Linux/Mac)
-source .venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run experiments in order
-python experiments/01_hand_mirroring/mirror_test.py
-python experiments/02_zero_programming/no_code_demo.py
-python experiments/03_silent_intent/intent_test.py
+```
+python engine/hand_lab.py --headless          # run all five stages on a simulated hand
+python -m unittest discover -s tests          # the 19 tests
 ```
 
-**Want to adapt to your platform?**
+## Repository
 
-1. See [`platforms/`](platforms/) for examples
-2. Implement sensor interface (vision, proprioception)
-3. Implement motor interface (servo commands)
-4. Run self-modeling phase (constraint discovery)
-5. Demonstrate tasks for observation learning
+| Folder | What is in it |
+|---|---|
+| [engine/](engine) | The AI, the simulated hand, the safety layer, the serial link and the calibration tools (Python) |
+| [src/](src) | The Windows app (WPF, .NET 11) |
+| [firmware/](firmware) | Arduino firmware for the hand controller |
+| [vision/](vision) | Camera adapters (MediaPipe webcam, MaixCAM), not yet tested on hardware |
+| [tools/](tools) | Generators for the diagrams, pin file, figures and icon |
+| [tests/](tests) | Automated tests |
+| [docs/](docs) | Hardware, interface, wiring and research notes |
+| [archive/v0/](archive/v0) | The earlier "embodied testbed" version of this idea |
 
-### For Funders
-**Want to understand the value proposition?**
-
-Choose your focus:
-- **Defense/Logistics:** [`funding/darpa_pitch.md`](funding/darpa_pitch.md)
-- **Prosthetics/Medical:** [`funding/prosthetics_case.md`](funding/prosthetics_case.md)
-- **Industrial/Commercial:** [`funding/cost_reduction_brief.md`](funding/cost_reduction_brief.md)
-
-All three emphasize measurable outcomes, phased validation, and safety-first design.
-
----
-
-## Real-World Applications
-
-### Prosthetic Limbs
-**Problem:** 70% abandonment due to cognitive load  
-**Solution:** Intent inference reduces mental effort  
-**Outcome:** Users focus on task, not device mechanics
-
-**Status:** Lab validation in progress
-
-### Military Logistics
-**Problem:** 6-12 month operator training per platform  
-**Solution:** Zero-code adaptation, intent prediction  
-**Outcome:** Training time reduced to days
-
-**Status:** Design complete, seeking validation partners
-
-### Industrial Automation
-**Problem:** 18-month deployment timelines, high change costs  
-**Solution:** Platforms learn facility layout, adapt to changes  
-**Outcome:** 2-month deployment, <$20K change cost
-
-**Status:** Pilot program structure defined
-
-### Unmanned Vehicles
-**Problem:** Platform-specific programming, brittle operation  
-**Solution:** Universal controller learns any platform  
-**Outcome:** Cross-platform transfer, terrain adaptability
-
-**Status:** Generic platform interface designed
-
----
-
-## Safety Philosophy
-
-Safety is **architectural**, not aspirational.
-
-### Three-Tier Model
-
-**Tier 1: Hardware Limits**
-- Current limiters on motor drivers
-- Mechanical hard stops
-- Emergency power cutoff (physical switch)
-- **Cannot be overridden even with software exploit**
-
-**Tier 2: Reflex Abort (<10ms)**
-- Dedicated safety processor
-- Independent of main control loop
-- Triggers: torque spike, sensor disagreement, human abort signal
-- **Does not wait for deliberation**
-
-**Tier 3: Uncertainty Gates (100ms)**
-- Intent confidence below threshold → pause
-- Novel scenario detected → pause
-- User hesitation → pause
-- **Never guess when uncertain**
-
-### Abort-First Bias
-
-When in doubt:
-- Release grip (don't crush)
-- Reduce speed (don't accelerate)
-- Open hand (don't close)
-
-**Philosophy:** Better to abort safely than proceed unsafely.
-
-**Measured outcome:** Zero safety violations across all testing (target maintained)
-
-See [`architecture/safety_by_design.md`](architecture/safety_by_design.md) for complete details.
-
----
-
-## What This Is Not
-
-**Not AGI:**
-- No self-directed goals
-- Always human-aligned
-- Requires demonstration for new tasks
-
-**Not consciousness:**
-- No self-awareness
-- No subjective experience
-- Predictive modeling, not sentience
-
-**Not autonomous weapons:**
-- Logistics and augmentation only
-- No targeting systems
-- Human authority required for weapons
-
-**Not unsupervised:**
-- Operator oversight required
-- Abort authority always available
-- Transparency in decision-making
-
----
-
-## Project Status
-
-**What's real:**
-- Core architecture designed and documented
-- Safety layer specified with enforcement mechanisms
-- Simulation and reference implementations working
-- Experimental framework validated
-
-**What's in progress:**
-- Hand mirroring demonstration (hardware integration)
-- Zero-code adaptation validation (multiple platforms)
-- Intent prediction testing (prosthetic use cases)
-
-**What's placeholder:**
-- Full hardware integration (simulated sensors/motors currently)
-- Multi-site validation (single lab currently)
-- Clinical trial data (pilot program planned)
-
-**This is a scaffolded research repository.** Core algorithms are implemented and tested. Hardware interfaces are abstracted for easy swap-in as real sensors and microcontrollers become available.
-
----
-
-## Technical Foundation
-
-This testbed implements embodied learning principles from the **[AI-Developmental-Alignment](https://github.com/DAVIDMO-ArchITech/AI-Developmental-Alignment)** framework, which provides:
-
-- Theoretical foundation for formative alignment
-- Training data curation via Holy Data Protocol
-- Curriculum gating and provenance control
-- Assurance-first metrics and evaluation
-
-**Key connection:**
-Developmental alignment argues that behavioral invariants should be embedded during early representation formation. This testbed applies that principle to physical embodiment: body constraints are learned formatively, not patched post-hoc.
-
-**See [`training_data/holy_data_protocol.md`](training_data/holy_data_protocol.md) for integration details.**
-
----
-
-## Contributing
-
-This is a research project with open collaboration welcome.
-
-**Areas where contributions help:**
-- Hardware platform adapters (new robots, prosthetics)
-- Sensor fusion improvements (vision, proprioception)
-- Safety validation (adversarial testing, edge cases)
-- Documentation (tutorials, examples, case studies)
-
-**Please:**
-- Read [`architecture/`](architecture/) before proposing changes
-- Maintain safety-first philosophy in all contributions
-- Document decisions and trade-offs clearly
-- Test on real hardware where possible
-
-**Do not:**
-- Remove or weaken safety constraints
-- Add features that bypass uncertainty gates
-- Optimize for performance over robustness
-
----
+Research behind the design, with sources: [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## License
 
-Apache License 2.0
-
-See [`LICENSE`](LICENSE) for full terms.
-
-**Summary:**
-- Free to use, modify, commercialize
-- Patent protection for users
-- Attribution required
-- No warranty (experimental research code)
-
----
-
-## Contact
-
-**Project Lead:** [Your name/contact]  
-**Related Work:** [AI-Developmental-Alignment](https://github.com/DAVIDMO-ArchITech/AI-Developmental-Alignment)  
-**Status Updates:** [Where you post progress]
-
-
----
-
-## Quick Links
-
-- [Vision and motivation](VISION.md)
-- [System architecture](architecture/system_overview.md)
-- [Safety design](architecture/safety_by_design.md)
-- [Experimental results](proof/)
-- [DARPA pitch](funding/darpa_pitch.md)
-- [Prosthetics case](funding/prosthetics_case.md)
-- [Cost reduction brief](funding/cost_reduction_brief.md)
-
-**Questions? Read the docs first. Still unclear? Open an issue.**
+Apache 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The app's styles are MIT, see
+[THIRD-PARTY-LICENSE.txt](THIRD-PARTY-LICENSE.txt).

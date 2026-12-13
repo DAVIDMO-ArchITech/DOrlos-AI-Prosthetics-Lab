@@ -1,0 +1,16 @@
+{
+  "about": "USB IDs the app treats as likely hand controllers. Patterns are regular expressions matched against the 4-digit hex vendor (vid) and product (pid) IDs. This list only ranks ports: any port is accepted once the firmware answers the handshake, so a board missing here still works. Add your own board if you like.",
+  "boards": [
+    { "name": "Espressif native USB (ESP32-S3, S2, C3, C6, P4)", "vid": "^303A$", "pid": ".*", "score": 3 },
+    { "name": "Arduino (Nano ESP32, UNO R4, Mega, GIGA)", "vid": "^(2341|2A03)$", "pid": ".*", "score": 3 },
+    { "name": "WCH USB-serial (CH340, CH343, CH9102) on many ESP32 and clone boards", "vid": "^1A86$", "pid": "^(7523|55D3|55D4|55D5|7522)$", "score": 2 },
+    { "name": "Silicon Labs USB-serial (CP2102, CP2104) on many ESP32 boards", "vid": "^10C4$", "pid": "^EA[0-9A-F]{2}$", "score": 2 },
+    { "name": "FTDI USB-serial", "vid": "^0403$", "pid": ".*", "score": 1 },
+    { "name": "Raspberry Pi (Pico, Pico 2)", "vid": "^2E8A$", "pid": ".*", "score": 2 },
+    { "name": "Adafruit (Feather, Metro, QT Py)", "vid": "^239A$", "pid": ".*", "score": 2 },
+    { "name": "Seeed Studio (XIAO, Wio)", "vid": "^2886$", "pid": ".*", "score": 2 },
+    { "name": "SparkFun", "vid": "^1B4F$", "pid": ".*", "score": 2 },
+    { "name": "PJRC Teensy", "vid": "^16C0$", "pid": "^04[0-9A-F]{2}$", "score": 2 },
+    { "name": "STMicroelectronics (STM32, Nucleo)", "vid": "^0483$", "pid": ".*", "score": 1 }
+  ]
+}
