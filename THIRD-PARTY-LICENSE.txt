@@ -1,4 +1,4 @@
-The Windows app's styles (src/App.xaml) come from D.Orlo's Alignment Lab, under this license:
+The Windows app's styles (src/App.xaml) come from D.Orlo's AI Alignment Lab (https://github.com/DAVIDMO-ArchITech/DOrlos-AI-Alignment-Lab), under this license:
 
 MIT License
 
