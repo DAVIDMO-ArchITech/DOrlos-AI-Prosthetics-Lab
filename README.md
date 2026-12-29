@@ -38,6 +38,34 @@ hand does not program anything: plug it in, let it meet its body, show it a grab
 5. **Assist.** A person's arm carries the hand toward an object, a door handle say. The AI opens the hand only when the
    intent is clear, grabs on arrival, and relaxes instead of guessing when the person changes their mind.
 
+## Related work
+
+I designed this lab on my own, starting in February 2026. In December 2026 I found out that a lot of it overlaps with
+existing research, most of all Meta's JEPA family. JEPA was already out when I started; I just hadn't come across it.
+AI is moving fast enough that you have to keep reading new research papers to keep up, so here's what I've found so far
+and how this lab differs.
+
+- **JEPA (Joint Embedding Predictive Architecture).** Proposed by Yann LeCun in 2022. Instead of redrawing missing
+  pixels, the model predicts a summary of the hidden part of its input, which lets it learn how the world behaves.
+  Meta released [I-JEPA](https://ai.meta.com/blog/yann-lecun-ai-model-i-jepa/) for images in 2023, then V-JEPA for video.
+- **[V-JEPA 2-AC](https://arxiv.org/abs/2506.09985) (Meta, June 2025).** This is the closest match. It's a video world
+  model fine-tuned on 62 hours of robot data, and it reaches, grasps and does pick-and-place on a Franka arm in labs it
+  has never seen. It plans by imagining each action before it makes it. Code and weights are at
+  [facebookresearch/vjepa2](https://github.com/facebookresearch/vjepa2).
+- **Stage 1, meet the body.** Columbia's Creative Machines Lab (Hod Lipson) had a robot
+  [learn its own body from a single camera](https://engineering.columbia.edu/about/news/robots-learn-how-move-watching-themselves-0)
+  using motor babbling (Nature Machine Intelligence, 2025). The lab has worked on robot self-models for about 20 years.
+- **Stage 3, watch a demonstration.** Teaching robots from videos of human hands is a busy research area. Tracking the
+  hand with a model like MediaPipe and copying the pose is a common method.
+- **Stages 4 and 5, camera-driven prosthetic grasp.** [Ghazaei et al., 2017](https://www.doi.org/10.1088/1741-2552/AA6802)
+  used a camera on the hand to pick the grip type. A [2025 paper](https://arxiv.org/abs/2506.08795) describes a
+  prosthetic hand that grabs and releases on its own, driven only by a wrist camera, with no muscle sensors.
+
+**How this lab differs.** It's a cheap five-tendon hand with scrambled wiring that it works out by itself. It learns a
+grip in a couple of dozen tries instead of hours of robot data, and it uses fingertip pressure to react to slips and
+cracks. It needs no implant and no muscle sensors, and the simulator, Windows app and firmware are all open. I haven't
+found that exact combination elsewhere yet, but I'll keep looking and add what I find here.
+
 ## Results in simulation
 
 Six simulated hands, each with its wiring scrambled differently ([tools/figures.py](tools/figures.py),
